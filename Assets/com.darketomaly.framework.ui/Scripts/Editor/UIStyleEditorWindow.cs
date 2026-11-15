@@ -1794,10 +1794,10 @@ namespace Framework.UI.Editor
             panel.style.height = 360;
             panel.style.flexShrink = 0;
             panel.style.overflow = Overflow.Hidden;
-            panel.style.borderTopWidth = 2;
-            panel.style.borderRightWidth = 2;
-            panel.style.borderBottomWidth = 2;
-            panel.style.borderLeftWidth = 2;
+            panel.style.borderTopWidth = 1;
+            panel.style.borderRightWidth = 1;
+            panel.style.borderBottomWidth = 1;
+            panel.style.borderLeftWidth = 1;
             panel.style.borderTopLeftRadius = 12;
             panel.style.borderTopRightRadius = 12;
             panel.style.borderBottomLeftRadius = 12;
@@ -1816,7 +1816,7 @@ namespace Framework.UI.Editor
             m_PreviewFakeScrollbar.style.right = 8;
             m_PreviewFakeScrollbar.style.top = 12;
             m_PreviewFakeScrollbar.style.bottom = 12;
-            m_PreviewFakeScrollbar.style.width = 14;
+            m_PreviewFakeScrollbar.style.width = 7;
             m_PreviewFakeScrollbar.style.justifyContent = Justify.FlexStart;
             m_PreviewFakeScrollbar.style.alignItems = Align.Stretch;
             m_PreviewFakeScrollbar.style.overflow = Overflow.Visible;
@@ -1833,17 +1833,17 @@ namespace Framework.UI.Editor
             m_PreviewScrollbarTrack.style.right = 0;
             m_PreviewScrollbarTrack.style.top = 12;
             m_PreviewScrollbarTrack.style.bottom = 12;
-            m_PreviewScrollbarTrack.style.borderTopLeftRadius = 6;
-            m_PreviewScrollbarTrack.style.borderTopRightRadius = 6;
-            m_PreviewScrollbarTrack.style.borderBottomLeftRadius = 6;
-            m_PreviewScrollbarTrack.style.borderBottomRightRadius = 6;
+            m_PreviewScrollbarTrack.style.borderTopLeftRadius = 3;
+            m_PreviewScrollbarTrack.style.borderTopRightRadius = 3;
+            m_PreviewScrollbarTrack.style.borderBottomLeftRadius = 3;
+            m_PreviewScrollbarTrack.style.borderBottomRightRadius = 3;
             m_PreviewFakeScrollbar.Add(m_PreviewScrollbarTrack);
             
             m_PreviewScrollbarTopArrow = new Label("▲");
             m_PreviewScrollbarTopArrow.pickingMode = PickingMode.Ignore;
             m_PreviewScrollbarTopArrow.style.position = Position.Absolute;
             m_PreviewScrollbarTopArrow.style.left = 0;
-            m_PreviewScrollbarTopArrow.style.width = 14;
+            m_PreviewScrollbarTopArrow.style.width = 7;
             m_PreviewScrollbarTopArrow.style.top = -2;
             m_PreviewScrollbarTopArrow.style.height = 14;
             m_PreviewScrollbarTopArrow.style.unityTextAlign = TextAnchor.MiddleCenter;
@@ -1856,7 +1856,7 @@ namespace Framework.UI.Editor
             m_PreviewScrollbarBottomArrow.pickingMode = PickingMode.Ignore;
             m_PreviewScrollbarBottomArrow.style.position = Position.Absolute;
             m_PreviewScrollbarBottomArrow.style.left = 0;
-            m_PreviewScrollbarBottomArrow.style.width = 14;
+            m_PreviewScrollbarBottomArrow.style.width = 7;
             m_PreviewScrollbarBottomArrow.style.bottom = -2;
             m_PreviewScrollbarBottomArrow.style.height = 14;
             m_PreviewScrollbarBottomArrow.style.unityTextAlign = TextAnchor.MiddleCenter;
@@ -1871,10 +1871,10 @@ namespace Framework.UI.Editor
             m_PreviewScrollbarHandle.style.right = 0;
             m_PreviewScrollbarHandle.style.top = 18;
             m_PreviewScrollbarHandle.style.height = 64;
-            m_PreviewScrollbarHandle.style.borderTopLeftRadius = 6;
-            m_PreviewScrollbarHandle.style.borderTopRightRadius = 6;
-            m_PreviewScrollbarHandle.style.borderBottomLeftRadius = 6;
-            m_PreviewScrollbarHandle.style.borderBottomRightRadius = 6;
+            m_PreviewScrollbarHandle.style.borderTopLeftRadius = 3;
+            m_PreviewScrollbarHandle.style.borderTopRightRadius = 3;
+            m_PreviewScrollbarHandle.style.borderBottomLeftRadius = 3;
+            m_PreviewScrollbarHandle.style.borderBottomRightRadius = 3;
             m_PreviewFakeScrollbar.Add(m_PreviewScrollbarHandle);
 
             m_PreviewFakeScrollbar.RegisterCallback<PointerEnterEvent>(evt =>
@@ -2012,10 +2012,10 @@ namespace Framework.UI.Editor
             btn.style.paddingRight = 18;
             btn.style.paddingTop = 10;
             btn.style.paddingBottom = 10;
-            btn.style.borderTopWidth = 2;
-            btn.style.borderRightWidth = 2;
-            btn.style.borderBottomWidth = 2;
-            btn.style.borderLeftWidth = 2;
+            btn.style.borderTopWidth = 1;
+            btn.style.borderRightWidth = 1;
+            btn.style.borderBottomWidth = 1;
+            btn.style.borderLeftWidth = 1;
             btn.style.borderTopLeftRadius = 6;
             btn.style.borderTopRightRadius = 6;
             btn.style.borderBottomLeftRadius = 6;
@@ -2132,10 +2132,10 @@ namespace Framework.UI.Editor
                 input.style.paddingBottom = 0;
                 input.style.justifyContent = Justify.Center;
                 input.style.alignItems = Align.Center;
-                input.style.borderTopWidth = 2;
-                input.style.borderRightWidth = 2;
-                input.style.borderBottomWidth = 2;
-                input.style.borderLeftWidth = 2;
+                input.style.borderTopWidth = 1;
+                input.style.borderRightWidth = 1;
+                input.style.borderBottomWidth = 1;
+                input.style.borderLeftWidth = 1;
                 input.style.borderTopLeftRadius = 3;
                 input.style.borderTopRightRadius = 3;
                 input.style.borderBottomLeftRadius = 3;

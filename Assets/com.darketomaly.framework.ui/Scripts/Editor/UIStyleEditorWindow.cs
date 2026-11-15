@@ -57,11 +57,19 @@ namespace Framework.UI.Editor
         private VisualElement m_DisabledPreviewToggleInput;
         private VisualElement m_DisabledPreviewToggleCheckmark;
         private Label m_DisabledPreviewToggleText;
+        
+        // Fake Preview Scrollbar (visual only)
+        private VisualElement m_PreviewFakeScrollbar;
+        private VisualElement m_PreviewScrollbarTrack;
+        private VisualElement m_PreviewScrollbarHandle;
+        private Label m_PreviewScrollbarTopArrow;
+        private Label m_PreviewScrollbarBottomArrow;
 
         // Status & State
         private Label m_StateInfoLabel;
         private SelectableState m_CurrentButtonState = SelectableState.Normal;
         private SelectableState m_CurrentToggleState = SelectableState.Normal;
+        private SelectableState m_CurrentScrollbarState = SelectableState.Normal;
         private int m_BackgroundThemeIndex = 0; // 0 = Dark, 1 = Light, 2 = Checkered
         private float m_PreviewScale = 1f;
 
@@ -833,6 +841,20 @@ namespace Framework.UI.Editor
                 new Color(0.9f, 0.9f, 0.9f, 1f),
                 Color.white,
                 new Color(0.6f, 0.6f, 0.6f, 1f));
+            
+            SetColorBlock("m_ScrollbarBackgroundColorBlock",
+                new Color(0.12f, 0.16f, 0.22f, 1f),
+                new Color(0.15f, 0.20f, 0.27f, 1f),
+                new Color(0.10f, 0.14f, 0.20f, 1f),
+                new Color(0.14f, 0.18f, 0.24f, 1f),
+                new Color(0.10f, 0.10f, 0.10f, 0.5f));
+
+            SetColorBlock("m_ScrollbarHandleColorBlock",
+                new Color(0.28f, 0.52f, 0.80f, 1f),
+                new Color(0.38f, 0.62f, 0.92f, 1f),
+                new Color(0.22f, 0.42f, 0.68f, 1f),
+                new Color(0.34f, 0.58f, 0.88f, 1f),
+                new Color(0.35f, 0.35f, 0.35f, 0.6f));
 
             SetFloat("m_SelectableHoverScale", 1.05f);
             SetFloat("m_SelectableClickScale", 0.95f);
@@ -1007,7 +1029,13 @@ namespace Framework.UI.Editor
             AddColorBlockField(toggleColorBlocksCard, currentEntryProp, "m_ToggleIconColorBlock", "Toggle Icon Colors");
             m_LeftScrollView.Add(toggleColorBlocksCard);
 
-            // Section 5: Animations
+            // Section 5: Scrollbar Color Blocks
+            var scrollbarColorBlocksCard = CreateSectionCard("Scrollbar Color Blocks", new Color(0.95f, 0.65f, 0.20f, 1f));
+            AddColorBlockField(scrollbarColorBlocksCard, currentEntryProp, "m_ScrollbarBackgroundColorBlock", "Scrollbar Background Colors");
+            AddColorBlockField(scrollbarColorBlocksCard, currentEntryProp, "m_ScrollbarHandleColorBlock", "Scrollbar Handle Colors");
+            m_LeftScrollView.Add(scrollbarColorBlocksCard);
+
+            // Section 6: Animations
             var animCard = CreateSectionCard("Animations & Scale", new Color(0.20f, 0.80f, 0.50f, 1f));
             AddPropertyField(animCard, currentEntryProp, "m_SelectableHoverScale", "Hover Scale");
             AddPropertyField(animCard, currentEntryProp, "m_SelectableClickScale", "Click Scale");
@@ -1017,7 +1045,7 @@ namespace Framework.UI.Editor
             AddPropertyField(animCard, currentEntryProp, "m_ColorAnimationDuration", "Color Transition Duration (s)");
             m_LeftScrollView.Add(animCard);
 
-            // Section 6: Text Sizes
+            // Section 7: Text Sizes
             var textSizesCard = CreateSectionCard("Text Sizes", new Color(0.95f, 0.40f, 0.55f, 1f));
             AddPropertyField(textSizesCard, currentEntryProp, "m_LabelFontSize", "Label Font Size");
             AddPropertyField(textSizesCard, currentEntryProp, "m_Header1FontSize", "Header 1 Font Size");
@@ -1707,6 +1735,16 @@ namespace Framework.UI.Editor
             m_PreviewViewport.contentContainer.style.paddingBottom = 24;
             m_PreviewViewport.contentContainer.style.paddingLeft = 24;
             m_PreviewViewport.contentContainer.style.paddingRight = 24;
+            m_PreviewViewport.style.overflow = Overflow.Hidden;
+            m_PreviewViewport.mode = ScrollViewMode.Vertical;
+            if (m_PreviewViewport.horizontalScroller != null)
+            {
+                m_PreviewViewport.horizontalScroller.style.display = DisplayStyle.None;
+            }
+            if (m_PreviewViewport.verticalScroller != null)
+            {
+                m_PreviewViewport.verticalScroller.style.display = DisplayStyle.None;
+            }
 
             // Mouse wheel zoom (clamped between 0.6x and 1.4x)
             m_PreviewViewport.RegisterCallback<WheelEvent>(evt =>
@@ -1738,7 +1776,7 @@ namespace Framework.UI.Editor
             statusBar.style.borderTopColor = new Color(0.11f, 0.11f, 0.11f, 1f);
             statusBar.style.backgroundColor = new Color(0.12f, 0.12f, 0.12f, 1f);
 
-            m_StateInfoLabel = new Label("Hover/select preview controls for live animations | Mouse wheel to zoom.");
+            m_StateInfoLabel = new Label("Hover/select preview controls for live animations | Mouse wheel over canvas to zoom.");
             m_StateInfoLabel.style.fontSize = 11;
             m_StateInfoLabel.style.color = new Color(0.6f, 0.75f, 0.9f, 1f);
             statusBar.Add(m_StateInfoLabel);
@@ -1753,10 +1791,9 @@ namespace Framework.UI.Editor
             var panel = new VisualElement();
             panel.style.minWidth = 360;
             panel.style.maxWidth = 480;
-            panel.style.paddingLeft = 22;
-            panel.style.paddingRight = 22;
-            panel.style.paddingTop = 20;
-            panel.style.paddingBottom = 20;
+            panel.style.height = 360;
+            panel.style.flexShrink = 0;
+            panel.style.overflow = Overflow.Hidden;
             panel.style.borderTopWidth = 2;
             panel.style.borderRightWidth = 2;
             panel.style.borderBottomWidth = 2;
@@ -1765,6 +1802,112 @@ namespace Framework.UI.Editor
             panel.style.borderTopRightRadius = 12;
             panel.style.borderBottomLeftRadius = 12;
             panel.style.borderBottomRightRadius = 12;
+            
+            var content = new VisualElement();
+            content.style.flexGrow = 1;
+            content.style.paddingLeft = 22;
+            content.style.paddingRight = 32;
+            content.style.paddingTop = 20;
+            content.style.paddingBottom = 20;
+            panel.Add(content);
+
+            m_PreviewFakeScrollbar = new VisualElement();
+            m_PreviewFakeScrollbar.style.position = Position.Absolute;
+            m_PreviewFakeScrollbar.style.right = 8;
+            m_PreviewFakeScrollbar.style.top = 12;
+            m_PreviewFakeScrollbar.style.bottom = 12;
+            m_PreviewFakeScrollbar.style.width = 14;
+            m_PreviewFakeScrollbar.style.justifyContent = Justify.FlexStart;
+            m_PreviewFakeScrollbar.style.alignItems = Align.Stretch;
+            m_PreviewFakeScrollbar.style.overflow = Overflow.Visible;
+            m_PreviewFakeScrollbar.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(50));
+            m_PreviewFakeScrollbar.style.transitionProperty = new List<StylePropertyName>
+            {
+                new StylePropertyName("scale")
+            };
+            panel.Add(m_PreviewFakeScrollbar);
+
+            m_PreviewScrollbarTrack = new VisualElement();
+            m_PreviewScrollbarTrack.style.position = Position.Absolute;
+            m_PreviewScrollbarTrack.style.left = 0;
+            m_PreviewScrollbarTrack.style.right = 0;
+            m_PreviewScrollbarTrack.style.top = 12;
+            m_PreviewScrollbarTrack.style.bottom = 12;
+            m_PreviewScrollbarTrack.style.borderTopLeftRadius = 6;
+            m_PreviewScrollbarTrack.style.borderTopRightRadius = 6;
+            m_PreviewScrollbarTrack.style.borderBottomLeftRadius = 6;
+            m_PreviewScrollbarTrack.style.borderBottomRightRadius = 6;
+            m_PreviewFakeScrollbar.Add(m_PreviewScrollbarTrack);
+            
+            m_PreviewScrollbarTopArrow = new Label("▲");
+            m_PreviewScrollbarTopArrow.pickingMode = PickingMode.Ignore;
+            m_PreviewScrollbarTopArrow.style.position = Position.Absolute;
+            m_PreviewScrollbarTopArrow.style.left = 0;
+            m_PreviewScrollbarTopArrow.style.width = 14;
+            m_PreviewScrollbarTopArrow.style.top = -2;
+            m_PreviewScrollbarTopArrow.style.height = 14;
+            m_PreviewScrollbarTopArrow.style.unityTextAlign = TextAnchor.MiddleCenter;
+            m_PreviewScrollbarTopArrow.style.fontSize = 8;
+            m_PreviewScrollbarTopArrow.style.unityFontStyleAndWeight = FontStyle.Bold;
+            m_PreviewScrollbarTopArrow.style.translate = new Translate(0.5f, 0);
+            m_PreviewFakeScrollbar.Add(m_PreviewScrollbarTopArrow);
+
+            m_PreviewScrollbarBottomArrow = new Label("▼");
+            m_PreviewScrollbarBottomArrow.pickingMode = PickingMode.Ignore;
+            m_PreviewScrollbarBottomArrow.style.position = Position.Absolute;
+            m_PreviewScrollbarBottomArrow.style.left = 0;
+            m_PreviewScrollbarBottomArrow.style.width = 14;
+            m_PreviewScrollbarBottomArrow.style.bottom = -2;
+            m_PreviewScrollbarBottomArrow.style.height = 14;
+            m_PreviewScrollbarBottomArrow.style.unityTextAlign = TextAnchor.MiddleCenter;
+            m_PreviewScrollbarBottomArrow.style.fontSize = 8;
+            m_PreviewScrollbarBottomArrow.style.unityFontStyleAndWeight = FontStyle.Bold;
+            m_PreviewScrollbarBottomArrow.style.translate = new Translate(0.5f, 0);
+            m_PreviewFakeScrollbar.Add(m_PreviewScrollbarBottomArrow);
+
+            m_PreviewScrollbarHandle = new VisualElement();
+            m_PreviewScrollbarHandle.style.position = Position.Absolute;
+            m_PreviewScrollbarHandle.style.left = 0;
+            m_PreviewScrollbarHandle.style.right = 0;
+            m_PreviewScrollbarHandle.style.top = 18;
+            m_PreviewScrollbarHandle.style.height = 64;
+            m_PreviewScrollbarHandle.style.borderTopLeftRadius = 6;
+            m_PreviewScrollbarHandle.style.borderTopRightRadius = 6;
+            m_PreviewScrollbarHandle.style.borderBottomLeftRadius = 6;
+            m_PreviewScrollbarHandle.style.borderBottomRightRadius = 6;
+            m_PreviewFakeScrollbar.Add(m_PreviewScrollbarHandle);
+
+            m_PreviewFakeScrollbar.RegisterCallback<PointerEnterEvent>(evt =>
+            {
+                if (m_CurrentScrollbarState != SelectableState.Pressed)
+                {
+                    SetScrollbarState(SelectableState.Highlighted);
+                }
+            });
+
+            m_PreviewFakeScrollbar.RegisterCallback<PointerLeaveEvent>(evt =>
+            {
+                if (m_CurrentScrollbarState != SelectableState.Pressed)
+                {
+                    SetScrollbarState(SelectableState.Normal);
+                }
+            });
+
+            m_PreviewFakeScrollbar.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                m_PreviewFakeScrollbar.CapturePointer(evt.pointerId);
+                SetScrollbarState(SelectableState.Pressed);
+            }, TrickleDown.TrickleDown);
+
+            m_PreviewFakeScrollbar.RegisterCallback<PointerUpEvent>(evt =>
+            {
+                if (m_PreviewFakeScrollbar.HasPointerCapture(evt.pointerId))
+                {
+                    m_PreviewFakeScrollbar.ReleasePointer(evt.pointerId);
+                }
+
+                SetScrollbarState(m_PreviewFakeScrollbar.worldBound.Contains(evt.position) ? SelectableState.Highlighted : SelectableState.Normal);
+            }, TrickleDown.TrickleDown);
 
             // Header Container (Logo + Titles)
             var headerRow = new VisualElement();
@@ -1802,20 +1945,20 @@ namespace Framework.UI.Editor
             titleCol.Add(m_PreviewHeader3);
 
             headerRow.Add(titleCol);
-            panel.Add(headerRow);
+            content.Add(headerRow);
 
             // Body Label
             m_PreviewLabel = new Label("This is a preview label text demonstrating regular typography, contrast, and layout inside the styled panel.");
             m_PreviewLabel.style.fontSize = 12;
             m_PreviewLabel.style.whiteSpace = WhiteSpace.Normal;
             m_PreviewLabel.style.marginBottom = 16;
-            panel.Add(m_PreviewLabel);
+            content.Add(m_PreviewLabel);
 
             // Divider / Separator Line
             m_PreviewSeparator = new VisualElement();
             m_PreviewSeparator.style.height = 1;
             m_PreviewSeparator.style.marginBottom = 16;
-            panel.Add(m_PreviewSeparator);
+            content.Add(m_PreviewSeparator);
 
             // Buttons Container
             var buttonsContainer = new VisualElement();
@@ -1843,6 +1986,7 @@ namespace Framework.UI.Editor
             togglesRow.style.alignItems = Align.Center;
             togglesRow.style.justifyContent = Justify.Center;
             togglesRow.style.marginTop = 10;
+            togglesRow.style.flexShrink = 0;
 
             m_PreviewToggle = CreatePreviewToggleElement(false);
             togglesRow.Add(m_PreviewToggle);
@@ -1852,8 +1996,8 @@ namespace Framework.UI.Editor
             togglesRow.Add(m_DisabledPreviewToggle);
 
             buttonsContainer.Add(togglesRow);
-
-            panel.Add(buttonsContainer);
+            
+            content.Add(buttonsContainer);
 
             return panel;
         }
@@ -1927,7 +2071,7 @@ namespace Framework.UI.Editor
                 {
                     btn.CapturePointer(evt.pointerId);
                     SetButtonState(SelectableState.Pressed);
-                });
+                }, TrickleDown.TrickleDown);
 
                 btn.RegisterCallback<PointerUpEvent>(evt =>
                 {
@@ -1944,7 +2088,7 @@ namespace Framework.UI.Editor
                     {
                         SetButtonState(SelectableState.Normal);
                     }
-                });
+                }, TrickleDown.TrickleDown);
             }
 
             return btn;
@@ -2101,7 +2245,7 @@ namespace Framework.UI.Editor
 
             return toggle;
         }
-
+        
         #endregion
 
         #region Preview Update Logic
@@ -2117,6 +2261,13 @@ namespace Framework.UI.Editor
         {
             m_CurrentToggleState = state;
             UpdatePreviewToggleVisuals();
+            UpdateStateInfoLabel();
+        }
+        
+        private void SetScrollbarState(SelectableState state)
+        {
+            m_CurrentScrollbarState = state;
+            UpdatePreviewScrollbarVisuals();
             UpdateStateInfoLabel();
         }
 
@@ -2296,6 +2447,8 @@ namespace Framework.UI.Editor
                     case "m_ToggleBorderColorBlock": return target.GetColorBlock(UIType.ToggleBorder, semantic);
                     case "m_ToggleTextColorBlock": return target.GetColorBlock(UIType.ToggleText, semantic);
                     case "m_ToggleIconColorBlock": return target.GetColorBlock(UIType.ToggleIcon, semantic);
+                    case "m_ScrollbarBackgroundColorBlock": return target.GetColorBlock(UIType.ScrollbarBackground, semantic);
+                    case "m_ScrollbarHandleColorBlock": return target.GetColorBlock(UIType.ScrollbarHandle, semantic);
                 }
             }
             catch
@@ -2649,6 +2802,7 @@ namespace Framework.UI.Editor
             UpdateDisabledButtonVisuals();
             UpdatePreviewToggleVisuals();
             UpdateDisabledToggleVisuals();
+            UpdatePreviewScrollbarVisuals();
             ApplyPreviewScale();
         }
 
@@ -2662,6 +2816,7 @@ namespace Framework.UI.Editor
 
             UpdatePreviewButtonVisuals();
             UpdatePreviewToggleVisuals();
+            UpdatePreviewScrollbarVisuals();
         }
 
         private void UpdatePreviewButtonVisuals()
@@ -2835,6 +2990,39 @@ namespace Framework.UI.Editor
                 m_DisabledPreviewToggleCheckmark.style.borderLeftWidth = 0;
                 m_DisabledPreviewToggleCheckmark.style.color = iconColor;
             }
+        }
+        
+        private void UpdatePreviewScrollbarVisuals()
+        {
+            if (m_TargetStyle == null) return;
+            if (m_PreviewFakeScrollbar == null || m_PreviewScrollbarTrack == null || m_PreviewScrollbarHandle == null) return;
+
+            Color bgNormal = GetEffectiveColor(
+                GetResolvedColorBlock(() => m_TargetStyle.GetColorBlock(UIType.ScrollbarBackground, GetEffectiveSemanticForProperty("m_ScrollbarBackgroundColorBlock")), "m_ScrollbarBackgroundColorBlock"),
+                m_CurrentScrollbarState);
+            Color handleNormal = GetEffectiveColor(
+                GetResolvedColorBlock(() => m_TargetStyle.GetColorBlock(UIType.ScrollbarHandle, GetEffectiveSemanticForProperty("m_ScrollbarHandleColorBlock")), "m_ScrollbarHandleColorBlock"),
+                m_CurrentScrollbarState);
+            ResolveSelectableAnimation(m_CurrentScrollbarState, out float targetScale, out float animDuration, out _);
+
+            m_PreviewFakeScrollbar.style.display = DisplayStyle.Flex;
+            m_PreviewFakeScrollbar.style.transitionDuration = new List<TimeValue>
+            {
+                new TimeValue(animDuration, TimeUnit.Second)
+            };
+            m_PreviewFakeScrollbar.style.scale = new Scale(new Vector3(targetScale, targetScale, 1f));
+            m_PreviewScrollbarTrack.style.backgroundColor = bgNormal;
+            m_PreviewScrollbarTrack.style.borderTopColor = bgNormal;
+            m_PreviewScrollbarTrack.style.borderRightColor = bgNormal;
+            m_PreviewScrollbarTrack.style.borderBottomColor = bgNormal;
+            m_PreviewScrollbarTrack.style.borderLeftColor = bgNormal;
+            m_PreviewScrollbarHandle.style.backgroundColor = handleNormal;
+            m_PreviewScrollbarHandle.style.borderTopColor = handleNormal;
+            m_PreviewScrollbarHandle.style.borderRightColor = handleNormal;
+            m_PreviewScrollbarHandle.style.borderBottomColor = handleNormal;
+            m_PreviewScrollbarHandle.style.borderLeftColor = handleNormal;
+            if (m_PreviewScrollbarTopArrow != null) m_PreviewScrollbarTopArrow.style.color = handleNormal;
+            if (m_PreviewScrollbarBottomArrow != null) m_PreviewScrollbarBottomArrow.style.color = handleNormal;
         }
         
         private void ResolveSelectableAnimation(SelectableState state, out float targetScale, out float animDuration, out float colorDuration)

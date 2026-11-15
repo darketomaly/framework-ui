@@ -26,6 +26,9 @@ namespace Framework.UI
         [ColorBlock] ToggleBorder,
         [ColorBlock] ToggleText,
         [ColorBlock] ToggleIcon,
+        
+        [ColorBlock] ScrollbarBackground,
+        [ColorBlock] ScrollbarHandle,
 
         // Sprites (300–399)
         [Sprite] Logo = 300
@@ -72,6 +75,9 @@ namespace Framework.UI
                 [UIType.ToggleBorder]   = e => e.m_ToggleBorderColorBlock,
                 [UIType.ToggleText]   = e => e.m_ToggleTextColorBlock,
                 [UIType.ToggleIcon]   = e => e.m_ToggleIconColorBlock,
+                
+                [UIType.ScrollbarBackground]   = e => e.m_ScrollbarBackgroundColorBlock,
+                [UIType.ScrollbarHandle]   = e => e.m_ScrollbarHandleColorBlock,
             };
         
         public static bool IsColor(this UIType type) => type.HasAttribute<ColorAttribute>();

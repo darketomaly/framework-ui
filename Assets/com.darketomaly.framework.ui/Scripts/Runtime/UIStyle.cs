@@ -32,6 +32,9 @@ namespace Framework.UI
         public Overridable<ColorBlock> m_ToggleTextColorBlock = new();
         public Overridable<ColorBlock> m_ToggleIconColorBlock = new();
         
+        public Overridable<ColorBlock> m_ScrollbarBackgroundColorBlock = new();
+        public Overridable<ColorBlock> m_ScrollbarHandleColorBlock = new();
+        
         [Header("Animations")] 
         public Overridable<float> m_SelectableHoverScale = new();
         public Overridable<float> m_SelectableClickScale = new();

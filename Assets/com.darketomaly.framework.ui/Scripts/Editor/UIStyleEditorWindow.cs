@@ -744,38 +744,28 @@ namespace Framework.UI.Editor
 
             void SetColor(string name, Color color)
             {
-                var prop = entryProp?.FindPropertyRelative(name) ?? so.FindProperty(name);
+                var prop = OverridableSerializedPropertyUtil.Find(entryProp, so, name);
                 if (prop == null) return;
-                var isOverridden = prop.FindPropertyRelative("IsOverriden") ?? prop.FindPropertyRelative("IsOverridden");
-                if (isOverridden != null) isOverridden.boolValue = false;
-                var val = prop.FindPropertyRelative("Value") ?? prop;
+                OverridableSerializedPropertyUtil.SetOverrideFlag(prop, false);
+                var val = OverridableSerializedPropertyUtil.GetValueProperty(prop);
                 val.colorValue = color;
             }
 
             void SetFloat(string name, float value)
             {
-                var prop = entryProp?.FindPropertyRelative(name) ?? so.FindProperty(name);
+                var prop = OverridableSerializedPropertyUtil.Find(entryProp, so, name);
                 if (prop == null) return;
-                var isOverridden = prop.FindPropertyRelative("IsOverriden") ?? prop.FindPropertyRelative("IsOverridden");
-                if (isOverridden != null) isOverridden.boolValue = false;
-                var val = prop.FindPropertyRelative("Value") ?? prop;
+                OverridableSerializedPropertyUtil.SetOverrideFlag(prop, false);
+                var val = OverridableSerializedPropertyUtil.GetValueProperty(prop);
                 val.floatValue = value;
             }
 
             void SetColorBlock(string name, Color normal, Color highlighted, Color pressed, Color selected, Color disabled)
             {
-                var prop = entryProp?.FindPropertyRelative(name) ?? so.FindProperty(name);
+                var prop = OverridableSerializedPropertyUtil.Find(entryProp, so, name);
                 if (prop == null) return;
-                var isOverridden = prop.FindPropertyRelative("IsOverriden") ?? prop.FindPropertyRelative("IsOverridden");
-                if (isOverridden != null) isOverridden.boolValue = false;
-                var val = prop.FindPropertyRelative("Value") ?? prop;
-                var n = val.FindPropertyRelative("m_NormalColor"); if (n != null) n.colorValue = normal;
-                var h = val.FindPropertyRelative("m_HighlightedColor"); if (h != null) h.colorValue = highlighted;
-                var p = val.FindPropertyRelative("m_PressedColor"); if (p != null) p.colorValue = pressed;
-                var s = val.FindPropertyRelative("m_SelectedColor"); if (s != null) s.colorValue = selected;
-                var d = val.FindPropertyRelative("m_DisabledColor"); if (d != null) d.colorValue = disabled;
-                var m = val.FindPropertyRelative("m_ColorMultiplier"); if (m != null) m.floatValue = 1f;
-                var f = val.FindPropertyRelative("m_FadeDuration"); if (f != null) f.floatValue = 0.2f;
+                OverridableSerializedPropertyUtil.SetOverrideFlag(prop, false);
+                OverridableSerializedPropertyUtil.WriteColorBlock(prop, normal, highlighted, pressed, selected, disabled);
             }
 
             SetColor("m_LabelColor", new Color(0.85f, 0.85f, 0.85f, 1f));
@@ -1297,11 +1287,11 @@ namespace Framework.UI.Editor
 
         private void AddPropertyField(VisualElement parent, SerializedProperty entryProp, string propertyPath, string customLabel = null)
         {
-            var prop = entryProp != null ? entryProp.FindPropertyRelative(propertyPath) : m_SerializedObject.FindProperty(propertyPath);
+            var prop = OverridableSerializedPropertyUtil.Find(entryProp, m_SerializedObject, propertyPath);
             if (prop == null) return;
 
-            var isOverriddenProp = prop.FindPropertyRelative("IsOverriden") ?? prop.FindPropertyRelative("IsOverridden");
-            var valueProp = prop.FindPropertyRelative("Value") ?? prop;
+            var isOverriddenProp = OverridableSerializedPropertyUtil.GetOverrideFlagProperty(prop);
+            var valueProp = OverridableSerializedPropertyUtil.GetValueProperty(prop);
 
             var parentStyle = GetParentStyle();
             bool hasParentStyle = parentStyle != null;
@@ -1465,11 +1455,11 @@ namespace Framework.UI.Editor
 
         private void AddColorBlockField(VisualElement parent, SerializedProperty entryProp, string propertyPath, string customLabel)
         {
-            var blockProp = entryProp != null ? entryProp.FindPropertyRelative(propertyPath) : m_SerializedObject.FindProperty(propertyPath);
+            var blockProp = OverridableSerializedPropertyUtil.Find(entryProp, m_SerializedObject, propertyPath);
             if (blockProp == null) return;
 
-            var isOverriddenProp = blockProp.FindPropertyRelative("IsOverriden") ?? blockProp.FindPropertyRelative("IsOverridden");
-            var targetBlockProp = blockProp.FindPropertyRelative("Value") ?? blockProp;
+            var isOverriddenProp = OverridableSerializedPropertyUtil.GetOverrideFlagProperty(blockProp);
+            var targetBlockProp = OverridableSerializedPropertyUtil.GetValueProperty(blockProp);
 
             var parentStyle = GetParentStyle();
             bool hasParentStyle = parentStyle != null;
@@ -2288,7 +2278,7 @@ namespace Framework.UI.Editor
 
             var entryProp = GetSelectedSemanticEntryProp();
             var prop = entryProp?.FindPropertyRelative(propertyPath);
-            var isOverriddenProp = prop?.FindPropertyRelative("IsOverriden") ?? prop?.FindPropertyRelative("IsOverridden");
+            var isOverriddenProp = OverridableSerializedPropertyUtil.GetOverrideFlagProperty(prop);
             return isOverriddenProp != null && isOverriddenProp.boolValue;
         }
 
@@ -2325,7 +2315,7 @@ namespace Framework.UI.Editor
             {
                 var defaultEntry = semantics.GetArrayElementAtIndex(0);
                 var prop = defaultEntry.FindPropertyRelative(propertyPath);
-                var isOverriddenProp = prop?.FindPropertyRelative("IsOverriden") ?? prop?.FindPropertyRelative("IsOverridden");
+                var isOverriddenProp = OverridableSerializedPropertyUtil.GetOverrideFlagProperty(prop);
                 if (isOverriddenProp != null)
                 {
                     return isOverriddenProp.boolValue;
@@ -2384,7 +2374,7 @@ namespace Framework.UI.Editor
             {
                 var entry = semantics.GetArrayElementAtIndex(0);
                 var prop = entry.FindPropertyRelative(propertyPath);
-                var val = prop?.FindPropertyRelative("Value") ?? prop;
+                var val = OverridableSerializedPropertyUtil.GetValueProperty(prop);
                 if (val != null) return val.colorValue;
             }
             return default;
@@ -2423,7 +2413,7 @@ namespace Framework.UI.Editor
             {
                 var entry = semantics.GetArrayElementAtIndex(0);
                 var prop = entry.FindPropertyRelative(propertyPath);
-                var val = prop?.FindPropertyRelative("Value") ?? prop;
+                var val = OverridableSerializedPropertyUtil.GetValueProperty(prop);
                 if (val != null) return val.floatValue;
             }
             return fallback;
@@ -2462,19 +2452,7 @@ namespace Framework.UI.Editor
             {
                 var entry = semantics.GetArrayElementAtIndex(0);
                 var prop = entry.FindPropertyRelative(propertyPath);
-                var val = prop?.FindPropertyRelative("Value") ?? prop;
-                if (val != null)
-                {
-                    var cb = new ColorBlock();
-                    var n = val.FindPropertyRelative("m_NormalColor"); if (n != null) cb.normalColor = n.colorValue;
-                    var h = val.FindPropertyRelative("m_HighlightedColor"); if (h != null) cb.highlightedColor = h.colorValue;
-                    var p = val.FindPropertyRelative("m_PressedColor"); if (p != null) cb.pressedColor = p.colorValue;
-                    var s = val.FindPropertyRelative("m_SelectedColor"); if (s != null) cb.selectedColor = s.colorValue;
-                    var d = val.FindPropertyRelative("m_DisabledColor"); if (d != null) cb.disabledColor = d.colorValue;
-                    cb.colorMultiplier = 1f;
-                    cb.fadeDuration = 0.2f;
-                    return cb;
-                }
+                return OverridableSerializedPropertyUtil.ReadColorBlockOrDefault(prop);
             }
             return default;
         }
@@ -2504,7 +2482,7 @@ namespace Framework.UI.Editor
             {
                 var entry = semantics.GetArrayElementAtIndex(0);
                 var prop = entry.FindPropertyRelative(propertyPath);
-                var val = prop?.FindPropertyRelative("Value") ?? prop;
+                var val = OverridableSerializedPropertyUtil.GetValueProperty(prop);
                 return val?.objectReferenceValue as Sprite;
             }
             return null;
@@ -2604,8 +2582,8 @@ namespace Framework.UI.Editor
             }
 
             var entryProp = GetSelectedSemanticEntryProp();
-            var prop = entryProp?.FindPropertyRelative(propertyPath) ?? m_SerializedObject?.FindProperty(propertyPath);
-            var val = prop?.FindPropertyRelative("Value") ?? prop;
+            var prop = OverridableSerializedPropertyUtil.Find(entryProp, m_SerializedObject, propertyPath);
+            var val = OverridableSerializedPropertyUtil.GetValueProperty(prop);
             return val != null ? val.colorValue : fallback;
         }
 
@@ -2629,8 +2607,8 @@ namespace Framework.UI.Editor
             }
 
             var entryProp = GetSelectedSemanticEntryProp();
-            var prop = entryProp?.FindPropertyRelative(propertyPath) ?? m_SerializedObject?.FindProperty(propertyPath);
-            var val = prop?.FindPropertyRelative("Value") ?? prop;
+            var prop = OverridableSerializedPropertyUtil.Find(entryProp, m_SerializedObject, propertyPath);
+            var val = OverridableSerializedPropertyUtil.GetValueProperty(prop);
             return val != null ? val.floatValue : fallback;
         }
 
@@ -2654,21 +2632,8 @@ namespace Framework.UI.Editor
             }
 
             var entryProp = GetSelectedSemanticEntryProp();
-            var prop = entryProp?.FindPropertyRelative(propertyPath) ?? m_SerializedObject?.FindProperty(propertyPath);
-            var val = prop?.FindPropertyRelative("Value") ?? prop;
-            if (val != null)
-            {
-                var cb = new ColorBlock();
-                var n = val.FindPropertyRelative("m_NormalColor"); if (n != null) cb.normalColor = n.colorValue;
-                var h = val.FindPropertyRelative("m_HighlightedColor"); if (h != null) cb.highlightedColor = h.colorValue;
-                var p = val.FindPropertyRelative("m_PressedColor"); if (p != null) cb.pressedColor = p.colorValue;
-                var s = val.FindPropertyRelative("m_SelectedColor"); if (s != null) cb.selectedColor = s.colorValue;
-                var d = val.FindPropertyRelative("m_DisabledColor"); if (d != null) cb.disabledColor = d.colorValue;
-                cb.colorMultiplier = 1f;
-                cb.fadeDuration = 0.2f;
-                return cb;
-            }
-            return default;
+            var prop = OverridableSerializedPropertyUtil.Find(entryProp, m_SerializedObject, propertyPath);
+            return OverridableSerializedPropertyUtil.ReadColorBlockOrDefault(prop);
         }
 
         private Sprite GetResolvedSprite(System.Func<Sprite> getter, string propertyPath)
@@ -2692,8 +2657,8 @@ namespace Framework.UI.Editor
             }
 
             var entryProp = GetSelectedSemanticEntryProp();
-            var prop = entryProp?.FindPropertyRelative(propertyPath) ?? m_SerializedObject?.FindProperty(propertyPath);
-            var val = prop?.FindPropertyRelative("Value") ?? prop;
+            var prop = OverridableSerializedPropertyUtil.Find(entryProp, m_SerializedObject, propertyPath);
+            var val = OverridableSerializedPropertyUtil.GetValueProperty(prop);
             return val?.objectReferenceValue as Sprite;
         }
 

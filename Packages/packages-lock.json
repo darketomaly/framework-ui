@@ -5,7 +5,7 @@
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "5f7f1206881d4c5da80db7ac82d1fab4af1fe62a"
+      "hash": "2825eac7f855083e92933e0ee842ff4592da7665"
     },
     "com.unity.addressables": {
       "version": "2.10.3",

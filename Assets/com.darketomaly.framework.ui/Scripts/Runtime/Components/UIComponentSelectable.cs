@@ -37,7 +37,7 @@ namespace Framework.UI
             m_SelectableEvents.OnSelected += RefreshAnimated;
             m_SelectableEvents.OnDisabled += RefreshAnimated;
             
-            FrameworkEventsFactory.Subscribe(UIEvents.ManagerInitialized, OnManagerInitialized);
+            FrameworkEventsFactory.Subscribe(UIEvents.StyleManagerInitialized, OnManagerInitialized);
             FrameworkEventsFactory.Subscribe(UIEvents.OnThemeChanged, OnThemeChanged);
         }
 
@@ -49,7 +49,7 @@ namespace Framework.UI
             m_SelectableEvents.OnSelected -= RefreshAnimated;
             m_SelectableEvents.OnDisabled -= RefreshAnimated;
             
-            FrameworkEventsFactory.Unsubscribe(UIEvents.ManagerInitialized, OnThemeChanged);
+            FrameworkEventsFactory.Unsubscribe(UIEvents.StyleManagerInitialized, OnThemeChanged);
             FrameworkEventsFactory.Unsubscribe(UIEvents.OnThemeChanged, OnThemeChanged);
         }
         
@@ -96,7 +96,7 @@ namespace Framework.UI
             var state = m_SelectableEvents.CurrentState;
             var rt = m_selectable.transform as RectTransform;
                     
-            UIManager.UpdateScale(rt, state, m_Semantic);
+            UIStyleManager.UpdateScale(rt, state, m_Semantic);
         }
         
         private void ApplyStateColor(System.Func<ColorBlock, Color> colorSelector, bool instant)
@@ -113,9 +113,9 @@ namespace Framework.UI
         
                 if (type.IsColorBlock())
                 {
-                    var colorBlock = UIManager.GetColorBlock(type, m_Semantic);
+                    var colorBlock = UIStyleManager.GetColorBlock(type, m_Semantic);
                     var color = colorSelector(colorBlock);
-                    UIManager.UpdateGraphicColor(graphic, color, instant, m_Semantic);
+                    UIStyleManager.UpdateGraphicColor(graphic, color, instant, m_Semantic);
                 }
             }
         }

@@ -105,7 +105,7 @@ namespace Framework.UI
     
     public enum UIEvents
     {
-        ManagerInitialized,
+        StyleManagerInitialized,
         OnThemeChanged
     }
     

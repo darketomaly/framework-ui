@@ -16,17 +16,17 @@ namespace Framework.UI
         private Graphic m_graphic;
         private TextMeshProUGUI m_text;
         
-        private Color GetColor => UIManager.GetColor(m_Type, m_Semantic);
+        private Color GetColor => UIStyleManager.GetColor(m_Type, m_Semantic);
 
         private void OnEnable()
         {
-            FrameworkEventsFactory.Subscribe(UIEvents.ManagerInitialized, OnManagerInitialized);
+            FrameworkEventsFactory.Subscribe(UIEvents.StyleManagerInitialized, OnManagerInitialized);
             FrameworkEventsFactory.Subscribe(UIEvents.OnThemeChanged, OnThemeChanged);
         }
 
         private void OnDisable()
         {
-            FrameworkEventsFactory.Unsubscribe(UIEvents.ManagerInitialized, OnManagerInitialized);
+            FrameworkEventsFactory.Unsubscribe(UIEvents.StyleManagerInitialized, OnManagerInitialized);
             FrameworkEventsFactory.Unsubscribe(UIEvents.OnThemeChanged, OnThemeChanged);
         }
         
@@ -43,17 +43,17 @@ namespace Framework.UI
             if (m_Type.IsSprite())
             {
                 var img = m_graphic as Image;
-                img.sprite = UIManager.GetSprite(m_Type, m_Semantic);
+                img.sprite = UIStyleManager.GetSprite(m_Type, m_Semantic);
             }
             
             if (m_Type.IsColor())
             {
-                UIManager.UpdateGraphicColor(m_graphic, GetColor, true, m_Semantic);
+                UIStyleManager.UpdateGraphicColor(m_graphic, GetColor, true, m_Semantic);
             }
 
             if (m_Type.IsText())
             {
-                UIManager.UpdateTextSize(m_text, m_Type, m_Semantic);
+                UIStyleManager.UpdateTextSize(m_text, m_Type, m_Semantic);
             }
         }
         
@@ -62,17 +62,17 @@ namespace Framework.UI
             if (m_Type.IsSprite())
             {
                 var img = m_graphic as Image;
-                img.sprite = UIManager.GetSprite(m_Type, m_Semantic);
+                img.sprite = UIStyleManager.GetSprite(m_Type, m_Semantic);
             }
             
             if (m_Type.IsColor())
             {
-                UIManager.UpdateGraphicColor(m_graphic, GetColor , false, m_Semantic);
+                UIStyleManager.UpdateGraphicColor(m_graphic, GetColor , false, m_Semantic);
             }
             
             if (m_Type.IsText())
             {
-                UIManager.UpdateTextSize(m_text, m_Type, m_Semantic);
+                UIStyleManager.UpdateTextSize(m_text, m_Type, m_Semantic);
             }
         }
         

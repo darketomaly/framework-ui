@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace Framework.UI
 {
-    public class UIManager : Singleton<UIManager>
+    public class UIStyleManager : Singleton<UIStyleManager>
     {
         private UIStyle[] m_styles;
         private int m_currentStyleIndex;
@@ -50,7 +50,7 @@ namespace Framework.UI
         private static void Spawn()
         {
             var myGo = new GameObject("UI Manager");
-            myGo.AddComponent<UIManager>();
+            myGo.AddComponent<UIStyleManager>();
             
             DontDestroyOnLoad(myGo.gameObject);                
         }
@@ -60,7 +60,7 @@ namespace Framework.UI
             m_styles = Resources.LoadAll<UIStyle>("");
             
             m_currentStyleIndex = 0;
-            FrameworkEventsFactory.Raise(UIEvents.ManagerInitialized);
+            FrameworkEventsFactory.Raise(UIEvents.StyleManagerInitialized);
         }
 
         [DarkButton]

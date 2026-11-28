@@ -49,7 +49,7 @@ namespace Framework.UI
             m_SelectableEvents.OnSelected -= RefreshAnimated;
             m_SelectableEvents.OnDisabled -= RefreshAnimated;
             
-            FrameworkEventsFactory.Unsubscribe(UIEvents.StyleManagerInitialized, OnThemeChanged);
+            FrameworkEventsFactory.Unsubscribe(UIEvents.StyleManagerInitialized, OnManagerInitialized);
             FrameworkEventsFactory.Unsubscribe(UIEvents.OnThemeChanged, OnThemeChanged);
         }
         

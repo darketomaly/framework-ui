@@ -20,6 +20,7 @@ namespace Framework.UI.Editor
 
         // UI Toolkit Root & Layout
         private DropdownField m_StyleDropdown;
+        private Button m_ResetStyleButton;
         private List<UIStyle> m_AvailableStyles = new List<UIStyle>();
         private ScrollView m_LeftScrollView;
         private VisualElement m_RightPreviewPane;
@@ -298,6 +299,19 @@ namespace Framework.UI.Editor
             newStyleButton.style.backgroundColor = new Color(0.22f, 0.45f, 0.70f, 1f);
             newStyleButton.style.color = Color.white;
             toolbar.Add(newStyleButton);
+
+            m_ResetStyleButton = new Button(ResetCurrentStyleToDefaults)
+            {
+                text = "Reset",
+                tooltip = "Reset current style to the same defaults used by '+ New'"
+            };
+            m_ResetStyleButton.style.marginLeft = 4;
+            m_ResetStyleButton.style.paddingLeft = 8;
+            m_ResetStyleButton.style.paddingRight = 8;
+            m_ResetStyleButton.style.backgroundColor = new Color(0.55f, 0.30f, 0.20f, 1f);
+            m_ResetStyleButton.style.color = Color.white;
+            m_ResetStyleButton.SetEnabled(m_TargetStyle != null);
+            toolbar.Add(m_ResetStyleButton);
 
             return toolbar;
         }
@@ -582,15 +596,66 @@ namespace Framework.UI.Editor
             string path = AssetDatabase.GenerateUniqueAssetPath($"{folder}/New UI Style.asset");
 
             var newStyle = CreateInstance<UIStyle>();
-            var defaultSem = GetDefaultSemanticAsset();
-            newStyle.m_StyleSemantics = new List<StyleSemanticEntry>
-            {
-                new StyleSemanticEntry { Semantic = defaultSem }
-            };
             AssetDatabase.CreateAsset(newStyle, path);
+            ApplyDefaultStyleInitialization(newStyle);
+            AssetDatabase.SaveAssets();
+            SetTarget(newStyle);
+            Selection.activeObject = newStyle;
+            EditorGUIUtility.PingObject(newStyle);
+        }
 
-            var so = new SerializedObject(newStyle);
+        private void ResetCurrentStyleToDefaults()
+        {
+            if (m_TargetStyle == null) return;
+
+            if (!EditorUtility.DisplayDialog(
+                    "Reset Style to Defaults",
+                    $"Reset '{m_TargetStyle.name}' to the same defaults as '+ New'?\n\nThis will clear parent style and semantic variants, then apply default values.",
+                    "Reset",
+                    "Cancel"))
+            {
+                return;
+            }
+
+            Undo.RecordObject(m_TargetStyle, "Reset UI Style to Defaults");
+            ApplyDefaultStyleInitialization(m_TargetStyle);
+            EditorUtility.SetDirty(m_TargetStyle);
+            AssetDatabase.SaveAssets();
+
+            m_SelectedSemanticIndex = 0;
+            m_SerializedObject?.Update();
+            BuildPropertiesUI();
+            UpdatePreview();
+        }
+
+        private void ApplyDefaultStyleInitialization(UIStyle style)
+        {
+            if (style == null) return;
+
+            var so = new SerializedObject(style);
+            var parentProp = so.FindProperty("m_ParentStyle");
+            if (parentProp != null)
+            {
+                parentProp.objectReferenceValue = null;
+            }
+
             var semanticsProp = so.FindProperty("m_StyleSemantics");
+            if (semanticsProp != null)
+            {
+                semanticsProp.arraySize = 1;
+                var entry = semanticsProp.GetArrayElementAtIndex(0);
+                var semanticProp = entry?.FindPropertyRelative("Semantic");
+                if (semanticProp != null)
+                {
+                    semanticProp.objectReferenceValue = GetDefaultSemanticAsset();
+                }
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EnsureDefaultSemantic(style);
+
+            so = new SerializedObject(style);
+            semanticsProp = so.FindProperty("m_StyleSemantics");
             var entryProp = semanticsProp != null && semanticsProp.arraySize > 0
                 ? semanticsProp.GetArrayElementAtIndex(0)
                 : null;
@@ -716,15 +781,13 @@ namespace Framework.UI.Editor
             SetFloat("m_Header3FontSize", 12f);
 
             so.ApplyModifiedPropertiesWithoutUndo();
-            AssetDatabase.SaveAssets();
-            SetTarget(newStyle);
-            Selection.activeObject = newStyle;
-            EditorGUIUtility.PingObject(newStyle);
+            EditorUtility.SetDirty(style);
         }
 
         public void SetTarget(UIStyle style)
         {
             m_TargetStyle = style;
+            m_ResetStyleButton?.SetEnabled(m_TargetStyle != null);
             RefreshTopToolbarDropdown();
 
             if (m_TargetStyle == null)

@@ -13,7 +13,10 @@ namespace Framework.UI
         public Overridable<Sprite> m_Logo = new();
         
         [Header("Regular colors")]
-        public Overridable<Color> m_LabelColor = new();
+        public Overridable<Color> m_Label1Color = new();
+        public Overridable<Color> m_Label2Color = new();
+        public Overridable<Color> m_Label3Color = new();
+        
         public Overridable<Color> m_Header1Color = new();
         public Overridable<Color> m_Header2Color = new();
         public Overridable<Color> m_Header3Color = new();
@@ -44,7 +47,9 @@ namespace Framework.UI
         public Overridable<float> m_ColorAnimationDuration = new();
         
         [Header("Text sizes")]
-        public Overridable<float> m_LabelFontSize = new();
+        public Overridable<float> m_Label1FontSize = new();
+        public Overridable<float> m_Label2FontSize = new();
+        public Overridable<float> m_Label3FontSize = new();
         public Overridable<float> m_Header1FontSize = new();
         public Overridable<float> m_Header2FontSize = new();
         public Overridable<float> m_Header3FontSize = new();

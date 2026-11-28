@@ -8,7 +8,9 @@ namespace Framework.UI
     public enum UIType
     {
         // Colors (100–199)
-        [Color, Text] Label = 100,
+        [Color, Text] Label1 = 100,
+        [Color, Text] Label2,
+        [Color, Text] Label3,
         [Color, Text] Header1, 
         [Color, Text] Header2,
         [Color, Text] Header3,
@@ -39,7 +41,10 @@ namespace Framework.UI
         public static readonly IReadOnlyDictionary<UIType, Func<StyleSemanticEntry, Overridable<float>>> s_TextSizeSelectors
             = new Dictionary<UIType, Func<StyleSemanticEntry, Overridable<float>>>
             {
-                [UIType.Label]   = e => e.m_LabelFontSize,
+                [UIType.Label1]   = e => e.m_Label1FontSize,
+                [UIType.Label2]   = e => e.m_Label2FontSize,
+                [UIType.Label3]   = e => e.m_Label3FontSize,
+                
                 [UIType.Header1] = e => e.m_Header1FontSize,
                 [UIType.Header2] = e => e.m_Header2FontSize,
                 [UIType.Header3] = e => e.m_Header3FontSize,
@@ -54,10 +59,14 @@ namespace Framework.UI
         public static readonly IReadOnlyDictionary<UIType, Func<StyleSemanticEntry, Overridable<Color>>> s_ColorSelectors
             = new Dictionary<UIType, Func<StyleSemanticEntry, Overridable<Color>>>
             {
-                [UIType.Label]   = e => e.m_LabelColor,
+                [UIType.Label1]   = e => e.m_Label1Color,
+                [UIType.Label2]   = e => e.m_Label2Color,
+                [UIType.Label3]   = e => e.m_Label3Color,
+                
                 [UIType.Header1]   = e => e.m_Header1Color,
                 [UIType.Header2]   = e => e.m_Header2Color,
                 [UIType.Header3]   = e => e.m_Header3Color,
+                
                 [UIType.Panel]   = e => e.m_PanelColor,
                 [UIType.PanelBorder]   = e => e.m_PanelBorderColor,
                 [UIType.PanelSeparator]   = e => e.m_PanelSeparatorColor,

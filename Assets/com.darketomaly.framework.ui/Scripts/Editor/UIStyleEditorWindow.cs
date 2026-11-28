@@ -35,7 +35,9 @@ namespace Framework.UI.Editor
         private Label m_PreviewHeader1;
         private Label m_PreviewHeader2;
         private Label m_PreviewHeader3;
-        private Label m_PreviewLabel;
+        private Label m_PreviewLabel1;
+        private Label m_PreviewLabel2;
+        private Label m_PreviewLabel3;
         private VisualElement m_PreviewSeparator;
 
         // Primary Preview Button
@@ -619,7 +621,9 @@ namespace Framework.UI.Editor
                 OverridableSerializedPropertyUtil.WriteColorBlock(prop, normal, highlighted, pressed, selected, disabled);
             }
 
-            SetColor("m_LabelColor", new Color(0.85f, 0.85f, 0.85f, 1f));
+            SetColor("m_Label1Color", new Color(0.85f, 0.85f, 0.85f, 1f));
+            SetColor("m_Label2Color", new Color(0.82f, 0.82f, 0.82f, 1f));
+            SetColor("m_Label3Color", new Color(0.75f, 0.75f, 0.75f, 1f));
             SetColor("m_Header1Color", new Color(1f, 1f, 1f, 1f));
             SetColor("m_Header2Color", new Color(0.88f, 0.88f, 0.88f, 1f));
             SetColor("m_Header3Color", new Color(0.75f, 0.75f, 0.75f, 1f));
@@ -704,7 +708,9 @@ namespace Framework.UI.Editor
             SetFloat("m_SelectableBackToNormalDuration", 0.2f);
             SetFloat("m_ColorAnimationDuration", 0.2f);
 
-            SetFloat("m_LabelFontSize", 12f);
+            SetFloat("m_Label1FontSize", 12f);
+            SetFloat("m_Label2FontSize", 11f);
+            SetFloat("m_Label3FontSize", 10f);
             SetFloat("m_Header1FontSize", 18f);
             SetFloat("m_Header2FontSize", 14f);
             SetFloat("m_Header3FontSize", 12f);
@@ -845,7 +851,9 @@ namespace Framework.UI.Editor
 
             // Section 2: Regular Colors
             var regularColorsCard = CreateSectionCard("Regular Colors", new Color(0.70f, 0.40f, 0.95f, 1f));
-            AddPropertyField(regularColorsCard, currentEntryProp, "m_LabelColor", "Label Color");
+            AddPropertyField(regularColorsCard, currentEntryProp, "m_Label1Color", "Label 1 Color");
+            AddPropertyField(regularColorsCard, currentEntryProp, "m_Label2Color", "Label 2 Color");
+            AddPropertyField(regularColorsCard, currentEntryProp, "m_Label3Color", "Label 3 Color");
             AddPropertyField(regularColorsCard, currentEntryProp, "m_Header1Color", "Header 1 Color");
             AddPropertyField(regularColorsCard, currentEntryProp, "m_Header2Color", "Header 2 Color");
             AddPropertyField(regularColorsCard, currentEntryProp, "m_Header3Color", "Header 3 Color");
@@ -888,7 +896,9 @@ namespace Framework.UI.Editor
 
             // Section 7: Text Sizes
             var textSizesCard = CreateSectionCard("Text Sizes", new Color(0.95f, 0.40f, 0.55f, 1f));
-            AddPropertyField(textSizesCard, currentEntryProp, "m_LabelFontSize", "Label Font Size");
+            AddPropertyField(textSizesCard, currentEntryProp, "m_Label1FontSize", "Label 1 Font Size");
+            AddPropertyField(textSizesCard, currentEntryProp, "m_Label2FontSize", "Label 2 Font Size");
+            AddPropertyField(textSizesCard, currentEntryProp, "m_Label3FontSize", "Label 3 Font Size");
             AddPropertyField(textSizesCard, currentEntryProp, "m_Header1FontSize", "Header 1 Font Size");
             AddPropertyField(textSizesCard, currentEntryProp, "m_Header2FontSize", "Header 2 Font Size");
             AddPropertyField(textSizesCard, currentEntryProp, "m_Header3FontSize", "Header 3 Font Size");
@@ -1732,12 +1742,24 @@ namespace Framework.UI.Editor
             headerRow.Add(titleCol);
             content.Add(headerRow);
 
-            // Body Label
-            m_PreviewLabel = new Label("This is a preview label text demonstrating regular typography, contrast, and layout inside the styled panel.");
-            m_PreviewLabel.style.fontSize = 12;
-            m_PreviewLabel.style.whiteSpace = WhiteSpace.Normal;
-            m_PreviewLabel.style.marginBottom = 16;
-            content.Add(m_PreviewLabel);
+            // Body Labels
+            m_PreviewLabel1 = new Label("Label 1: Primary body text for emphasis and readability.");
+            m_PreviewLabel1.style.fontSize = 12;
+            m_PreviewLabel1.style.whiteSpace = WhiteSpace.Normal;
+            m_PreviewLabel1.style.marginBottom = 4;
+            content.Add(m_PreviewLabel1);
+
+            m_PreviewLabel2 = new Label("Label 2: Secondary body text used for supporting details.");
+            m_PreviewLabel2.style.fontSize = 11;
+            m_PreviewLabel2.style.whiteSpace = WhiteSpace.Normal;
+            m_PreviewLabel2.style.marginBottom = 4;
+            content.Add(m_PreviewLabel2);
+
+            m_PreviewLabel3 = new Label("Label 3: Tertiary body text for subtle contextual information.");
+            m_PreviewLabel3.style.fontSize = 10;
+            m_PreviewLabel3.style.whiteSpace = WhiteSpace.Normal;
+            m_PreviewLabel3.style.marginBottom = 16;
+            content.Add(m_PreviewLabel3);
 
             // Divider / Separator Line
             m_PreviewSeparator = new VisualElement();
@@ -2149,7 +2171,9 @@ namespace Framework.UI.Editor
             {
                 switch (propertyPath)
                 {
-                    case "m_LabelColor": return target.GetColor(UIType.Label, semantic);
+                    case "m_Label1Color": return target.GetColor(UIType.Label1, semantic);
+                    case "m_Label2Color": return target.GetColor(UIType.Label2, semantic);
+                    case "m_Label3Color": return target.GetColor(UIType.Label3, semantic);
                     case "m_Header1Color": return target.GetColor(UIType.Header1, semantic);
                     case "m_Header2Color": return target.GetColor(UIType.Header2, semantic);
                     case "m_Header3Color": return target.GetColor(UIType.Header3, semantic);
@@ -2191,7 +2215,9 @@ namespace Framework.UI.Editor
                     case "m_SelectableClickAnimationDuration": return target.GetSelectableClickAnimationDuration(semantic);
                     case "m_SelectableBackToNormalDuration": return target.GetSelectableBackToNormalAnimationDuration(semantic);
                     case "m_ColorAnimationDuration": return target.GetColorAnimationDuration(semantic);
-                    case "m_LabelFontSize": return target.GetTextSize(UIType.Label, semantic);
+                    case "m_Label1FontSize": return target.GetTextSize(UIType.Label1, semantic);
+                    case "m_Label2FontSize": return target.GetTextSize(UIType.Label2, semantic);
+                    case "m_Label3FontSize": return target.GetTextSize(UIType.Label3, semantic);
                     case "m_Header1FontSize": return target.GetTextSize(UIType.Header1, semantic);
                     case "m_Header2FontSize": return target.GetTextSize(UIType.Header2, semantic);
                     case "m_Header3FontSize": return target.GetTextSize(UIType.Header3, semantic);
@@ -2497,13 +2523,21 @@ namespace Framework.UI.Editor
             }
 
             // 2. Regular Text Colors & Sizes
-            m_PreviewLabel.style.color = GetResolvedColor(() => m_TargetStyle.GetColor(UIType.Label, GetEffectiveSemanticForProperty("m_LabelColor")), "m_LabelColor");
+            m_PreviewLabel1.style.color = GetResolvedColor(() => m_TargetStyle.GetColor(UIType.Label1, GetEffectiveSemanticForProperty("m_Label1Color")), "m_Label1Color");
+            m_PreviewLabel2.style.color = GetResolvedColor(() => m_TargetStyle.GetColor(UIType.Label2, GetEffectiveSemanticForProperty("m_Label2Color")), "m_Label2Color");
+            m_PreviewLabel3.style.color = GetResolvedColor(() => m_TargetStyle.GetColor(UIType.Label3, GetEffectiveSemanticForProperty("m_Label3Color")), "m_Label3Color");
             m_PreviewHeader1.style.color = GetResolvedColor(() => m_TargetStyle.GetColor(UIType.Header1, GetEffectiveSemanticForProperty("m_Header1Color")), "m_Header1Color");
             m_PreviewHeader2.style.color = GetResolvedColor(() => m_TargetStyle.GetColor(UIType.Header2, GetEffectiveSemanticForProperty("m_Header2Color")), "m_Header2Color");
             m_PreviewHeader3.style.color = GetResolvedColor(() => m_TargetStyle.GetColor(UIType.Header3, GetEffectiveSemanticForProperty("m_Header3Color")), "m_Header3Color");
 
-            float labelFontSize = GetResolvedFloat(() => m_TargetStyle.GetTextSize(UIType.Label, GetEffectiveSemanticForProperty("m_LabelFontSize")), "m_LabelFontSize", 12f);
-            m_PreviewLabel.style.fontSize = labelFontSize > 0 ? labelFontSize : 12f;
+            float label1FontSize = GetResolvedFloat(() => m_TargetStyle.GetTextSize(UIType.Label1, GetEffectiveSemanticForProperty("m_Label1FontSize")), "m_Label1FontSize", 12f);
+            m_PreviewLabel1.style.fontSize = label1FontSize > 0 ? label1FontSize : 12f;
+
+            float label2FontSize = GetResolvedFloat(() => m_TargetStyle.GetTextSize(UIType.Label2, GetEffectiveSemanticForProperty("m_Label2FontSize")), "m_Label2FontSize", 11f);
+            m_PreviewLabel2.style.fontSize = label2FontSize > 0 ? label2FontSize : 11f;
+
+            float label3FontSize = GetResolvedFloat(() => m_TargetStyle.GetTextSize(UIType.Label3, GetEffectiveSemanticForProperty("m_Label3FontSize")), "m_Label3FontSize", 10f);
+            m_PreviewLabel3.style.fontSize = label3FontSize > 0 ? label3FontSize : 10f;
 
             float h1FontSize = GetResolvedFloat(() => m_TargetStyle.GetTextSize(UIType.Header1, GetEffectiveSemanticForProperty("m_Header1FontSize")), "m_Header1FontSize", 18f);
             m_PreviewHeader1.style.fontSize = h1FontSize > 0 ? h1FontSize : 18f;

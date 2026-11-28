@@ -779,6 +779,7 @@ namespace Framework.UI.Editor
             SetFloat("m_Header1FontSize", 18f);
             SetFloat("m_Header2FontSize", 14f);
             SetFloat("m_Header3FontSize", 12f);
+            SetFloat("m_ButtonFontSize", 12f);
 
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(style);
@@ -965,6 +966,7 @@ namespace Framework.UI.Editor
             AddPropertyField(textSizesCard, currentEntryProp, "m_Header1FontSize", "Header 1 Font Size");
             AddPropertyField(textSizesCard, currentEntryProp, "m_Header2FontSize", "Header 2 Font Size");
             AddPropertyField(textSizesCard, currentEntryProp, "m_Header3FontSize", "Header 3 Font Size");
+            AddPropertyField(textSizesCard, currentEntryProp, "m_ButtonFontSize", "Button Font Size");
             m_LeftScrollView.Add(textSizesCard);
 
             // Bind the SerializedObject so undo/redo, auto-serialization, and dirty tracking work
@@ -2284,6 +2286,7 @@ namespace Framework.UI.Editor
                     case "m_Header1FontSize": return target.GetTextSize(UIType.Header1, semantic);
                     case "m_Header2FontSize": return target.GetTextSize(UIType.Header2, semantic);
                     case "m_Header3FontSize": return target.GetTextSize(UIType.Header3, semantic);
+                    case "m_ButtonFontSize": return target.GetTextSize(UIType.ButtonText, semantic);
                 }
             }
             catch
@@ -2610,6 +2613,11 @@ namespace Framework.UI.Editor
 
             float h3FontSize = GetResolvedFloat(() => m_TargetStyle.GetTextSize(UIType.Header3, GetEffectiveSemanticForProperty("m_Header3FontSize")), "m_Header3FontSize", 12f);
             m_PreviewHeader3.style.fontSize = h3FontSize > 0 ? h3FontSize : 12f;
+            
+            float buttonFontSize = GetResolvedFloat(() => m_TargetStyle.GetTextSize(UIType.ButtonText, GetEffectiveSemanticForProperty("m_ButtonFontSize")), "m_ButtonFontSize", 12f);
+            float effectiveButtonFontSize = buttonFontSize > 0 ? buttonFontSize : 12f;
+            m_PreviewButtonText.style.fontSize = effectiveButtonFontSize;
+            m_DisabledPreviewButtonText.style.fontSize = effectiveButtonFontSize;
 
             // 3. Logo Sprites
             var logoSprite = GetResolvedSprite(() => m_TargetStyle.GetSprite(UIType.Logo, GetEffectiveSemanticForProperty("m_Logo")), "m_Logo");

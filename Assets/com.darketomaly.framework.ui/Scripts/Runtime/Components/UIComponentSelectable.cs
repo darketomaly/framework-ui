@@ -1,4 +1,6 @@
+using System;
 using Framework.Events;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +11,10 @@ namespace Framework.UI
     {
         public Graphic Graphic;
         public UIType Type;
+        
+        // Cache
+        [NonSerialized]
+        public TextMeshProUGUI Text;
     }
     
     [RequireComponent(typeof(SelectableEvents))]
@@ -56,11 +62,13 @@ namespace Framework.UI
         private void OnThemeChanged()
         {
             RefreshColor(false);
+            UpdateFontSize();
         }
         
         private void OnManagerInitialized()
         {
             RefreshColor(true);
+            UpdateFontSize();
         }
         
         private void RefreshAnimated()
@@ -119,6 +127,25 @@ namespace Framework.UI
                 }
             }
         }
+
+        private void UpdateFontSize()
+        {
+            foreach (var targetGraphic in m_TargetGraphics)
+            {
+                var graphic = targetGraphic.Graphic;
+                var type = targetGraphic.Type;
+
+                if (targetGraphic.Text == null)
+                {
+                    targetGraphic.Text = graphic.GetComponent<TextMeshProUGUI>();
+                }
+
+                if (targetGraphic.Text && type.IsText())
+                {
+                    UIStyleManager.UpdateTextSize(targetGraphic.Text, type, m_Semantic);
+                }
+            }
+        }
         
         #if UNITY_EDITOR
 
@@ -127,6 +154,7 @@ namespace Framework.UI
             if (!Application.isPlaying && !UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode)
             {
                 ApplyStateColor(block => block.normalColor, true);
+                UpdateFontSize();
             }
         }
         

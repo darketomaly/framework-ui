@@ -48,6 +48,8 @@ namespace Framework.UI
                 [UIType.Header1] = e => e.m_Header1FontSize,
                 [UIType.Header2] = e => e.m_Header2FontSize,
                 [UIType.Header3] = e => e.m_Header3FontSize,
+                
+                [UIType.ButtonText] = e => e.m_ButtonFontSize,
             };
         
         public static readonly IReadOnlyDictionary<UIType, Func<StyleSemanticEntry, Overridable<Sprite>>> s_SpriteSelectors

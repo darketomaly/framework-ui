@@ -53,6 +53,7 @@ namespace Framework.UI
         public Overridable<float> m_Header1FontSize = new();
         public Overridable<float> m_Header2FontSize = new();
         public Overridable<float> m_Header3FontSize = new();
+        public Overridable<float> m_ButtonFontSize = new();
     }
     
     public class UIStyle : ScriptableObject

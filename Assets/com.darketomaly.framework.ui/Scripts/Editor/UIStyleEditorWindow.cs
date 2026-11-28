@@ -77,7 +77,7 @@ namespace Framework.UI.Editor
         public static void OpenWindow()
         {
             var window = GetWindow<UIStyleEditorWindow>();
-            var icon = LoadBrandIcon() ?? EditorGUIUtility.FindTexture("d_StyleSheet Icon") ?? EditorGUIUtility.FindTexture("StyleSheet Icon");
+            var icon = UIStyleEditorBrandIconUtility.LoadBrandIcon() ?? EditorGUIUtility.FindTexture("d_StyleSheet Icon") ?? EditorGUIUtility.FindTexture("StyleSheet Icon");
             window.titleContent = new GUIContent("UI Style Editor", icon, "Darketomaly UI Style Editor");
             window.minSize = new Vector2(800, 520);
             window.Show();
@@ -99,7 +99,7 @@ namespace Framework.UI.Editor
         public static void OpenWindowWithTarget(UIStyle style)
         {
             var window = GetWindow<UIStyleEditorWindow>();
-            var icon = LoadBrandIcon() ?? EditorGUIUtility.FindTexture("d_StyleSheet Icon") ?? EditorGUIUtility.FindTexture("StyleSheet Icon");
+            var icon = UIStyleEditorBrandIconUtility.LoadBrandIcon() ?? EditorGUIUtility.FindTexture("d_StyleSheet Icon") ?? EditorGUIUtility.FindTexture("StyleSheet Icon");
             window.titleContent = new GUIContent("UI Style Editor", icon, "Darketomaly UI Style Editor");
             window.minSize = new Vector2(800, 520);
             window.Show();
@@ -108,7 +108,7 @@ namespace Framework.UI.Editor
 
         private void OnEnable()
         {
-            var icon = LoadBrandIcon() ?? EditorGUIUtility.FindTexture("d_StyleSheet Icon") ?? EditorGUIUtility.FindTexture("StyleSheet Icon");
+            var icon = UIStyleEditorBrandIconUtility.LoadBrandIcon() ?? EditorGUIUtility.FindTexture("d_StyleSheet Icon") ?? EditorGUIUtility.FindTexture("StyleSheet Icon");
             titleContent = new GUIContent("UI Style Editor", icon, "Darketomaly UI Style Editor");
             Undo.undoRedoPerformed += OnUndoRedo;
         }
@@ -304,140 +304,22 @@ namespace Framework.UI.Editor
 
         private static UISemantic GetDefaultSemanticAsset()
         {
-            var sem = Resources.Load<UISemantic>("Semantics/Default");
-            if (sem != null) return sem;
-
-            sem = AssetDatabase.LoadAssetAtPath<UISemantic>("Packages/com.darketomaly.framework.ui/Resources/Semantics/Default.asset");
-            if (sem != null) return sem;
-
-            sem = AssetDatabase.LoadAssetAtPath<UISemantic>("Assets/com.darketomaly.framework.ui/Resources/Semantics/Default.asset");
-            if (sem != null) return sem;
-
-            string[] guids = AssetDatabase.FindAssets("Default t:UISemantic");
-            foreach (var guid in guids)
-            {
-                string path = AssetDatabase.GUIDToAssetPath(guid);
-                var loaded = AssetDatabase.LoadAssetAtPath<UISemantic>(path);
-                if (loaded != null && (loaded.name == "Default" || loaded.Name == "Default"))
-                {
-                    return loaded;
-                }
-            }
-
-            guids = AssetDatabase.FindAssets("t:UISemantic");
-            foreach (var guid in guids)
-            {
-                var loaded = AssetDatabase.LoadAssetAtPath<UISemantic>(AssetDatabase.GUIDToAssetPath(guid));
-                if (loaded != null) return loaded;
-            }
-
-            return null;
+            return UIStyleEditorSemanticUtility.GetDefaultSemanticAsset();
         }
 
         private static void EnsureDefaultSemantic(UIStyle style)
         {
-            if (style == null) return;
-            if (style.m_StyleSemantics == null)
-            {
-                style.m_StyleSemantics = new List<StyleSemanticEntry>();
-            }
-
-            var defaultSem = GetDefaultSemanticAsset();
-            if (style.m_StyleSemantics.Count == 0)
-            {
-                var entry = new StyleSemanticEntry
-                {
-                    Semantic = defaultSem
-                };
-                EnsureEntryFieldsNotNull(entry);
-                style.m_StyleSemantics.Add(entry);
-                EditorUtility.SetDirty(style);
-            }
-            else
-            {
-                bool hasDefault = false;
-                for (int i = 0; i < style.m_StyleSemantics.Count; i++)
-                {
-                    if (style.m_StyleSemantics[i] == null)
-                    {
-                        style.m_StyleSemantics[i] = new StyleSemanticEntry { Semantic = defaultSem };
-                        EditorUtility.SetDirty(style);
-                    }
-                    EnsureEntryFieldsNotNull(style.m_StyleSemantics[i]);
-
-                    if (style.m_StyleSemantics[i].Semantic == defaultSem)
-                    {
-                        hasDefault = true;
-                        if (i != 0)
-                        {
-                            var entry = style.m_StyleSemantics[i];
-                            style.m_StyleSemantics.RemoveAt(i);
-                            style.m_StyleSemantics.Insert(0, entry);
-                            EditorUtility.SetDirty(style);
-                        }
-                        break;
-                    }
-                }
-
-                if (!hasDefault)
-                {
-                    if (style.m_StyleSemantics[0].Semantic == null)
-                    {
-                        style.m_StyleSemantics[0].Semantic = defaultSem;
-                        EnsureEntryFieldsNotNull(style.m_StyleSemantics[0]);
-                    }
-                    else
-                    {
-                        var entry = new StyleSemanticEntry { Semantic = defaultSem };
-                        EnsureEntryFieldsNotNull(entry);
-                        style.m_StyleSemantics.Insert(0, entry);
-                    }
-                    EditorUtility.SetDirty(style);
-                }
-            }
-
-            // Recursively ensure parent style has default semantic initialized
-            var so = new SerializedObject(style);
-            var parentProp = so.FindProperty("m_ParentStyle");
-            if (parentProp?.objectReferenceValue is UIStyle parent && parent != style)
-            {
-                EnsureDefaultSemantic(parent);
-            }
+            UIStyleEditorSemanticUtility.EnsureDefaultSemantic(style);
         }
 
         private static void EnsureEntryFieldsNotNull(StyleSemanticEntry entry)
         {
-            if (entry == null) return;
-            var fields = typeof(StyleSemanticEntry).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-            foreach (var field in fields)
-            {
-                if (field.Name == "Semantic") continue;
-                var val = field.GetValue(entry);
-                if (val == null)
-                {
-                    var instance = System.Activator.CreateInstance(field.FieldType);
-                    field.SetValue(entry, instance);
-                }
-            }
+            UIStyleEditorSemanticUtility.EnsureEntryFieldsNotNull(entry);
         }
 
         private static List<UISemantic> FindAllSemanticAssets()
         {
-            var list = new List<UISemantic>();
-            var set = new HashSet<UISemantic>();
-
-            var guids = AssetDatabase.FindAssets("t:UISemantic");
-            foreach (var guid in guids)
-            {
-                var path = AssetDatabase.GUIDToAssetPath(guid);
-                var sem = AssetDatabase.LoadAssetAtPath<UISemantic>(path);
-                if (sem != null && set.Add(sem))
-                {
-                    list.Add(sem);
-                }
-            }
-
-            return list;
+            return UIStyleEditorSemanticUtility.FindAllSemanticAssets();
         }
 
         private SerializedProperty GetSelectedSemanticEntryProp()
@@ -571,38 +453,7 @@ namespace Framework.UI.Editor
 
         private static StyleSemanticEntry CloneSemanticEntry(StyleSemanticEntry source, UISemantic newSemantic)
         {
-            if (source == null) return new StyleSemanticEntry { Semantic = newSemantic };
-
-            var copy = new StyleSemanticEntry { Semantic = newSemantic };
-            var fields = typeof(StyleSemanticEntry).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-            foreach (var field in fields)
-            {
-                if (field.Name == "Semantic") continue;
-
-                var srcVal = field.GetValue(source);
-                if (srcVal == null) continue;
-
-                var overridableType = srcVal.GetType();
-                var destOverridable = System.Activator.CreateInstance(overridableType);
-
-                var isOverriddenField = overridableType.GetField("IsOverriden", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-                    ?? overridableType.GetField("IsOverridden", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                var valField = overridableType.GetField("Value", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-
-                if (isOverriddenField != null)
-                {
-                    isOverriddenField.SetValue(destOverridable, false);
-                }
-
-                if (valField != null)
-                {
-                    valField.SetValue(destOverridable, valField.GetValue(srcVal));
-                }
-
-                field.SetValue(copy, destOverridable);
-            }
-
-            return copy;
+            return UIStyleEditorSemanticUtility.CloneSemanticEntry(source, newSemantic);
         }
 
         private void AddSemanticToTargetStyle(UISemantic semantic)
@@ -1108,73 +959,17 @@ namespace Framework.UI.Editor
 
         private static List<UIStyle> FindAllStyleAssets()
         {
-            var list = new List<UIStyle>();
-            var set = new HashSet<UIStyle>();
-
-            var guids = AssetDatabase.FindAssets("t:UIStyle");
-            foreach (var guid in guids)
-            {
-                var path = AssetDatabase.GUIDToAssetPath(guid);
-                var style = AssetDatabase.LoadAssetAtPath<UIStyle>(path);
-                if (style != null && set.Add(style))
-                {
-                    list.Add(style);
-                }
-            }
-
-            if (list.Count == 0)
-            {
-                var resStyles = Resources.LoadAll<UIStyle>("");
-                if (resStyles != null)
-                {
-                    foreach (var s in resStyles)
-                    {
-                        if (s != null && set.Add(s)) list.Add(s);
-                    }
-                }
-            }
-
-            list.Sort((a, b) => string.Compare(a.name, b.name, StringComparison.OrdinalIgnoreCase));
-            return list;
+            return UIStyleEditorStyleLookupUtility.FindAllStyleAssets();
         }
 
         private static string GetStyleDisplayName(UIStyle style, List<UIStyle> allStyles)
         {
-            if (style == null) return "None";
-            bool duplicate = false;
-            for (int i = 0; i < allStyles.Count; i++)
-            {
-                if (allStyles[i] != style && allStyles[i].name == style.name)
-                {
-                    duplicate = true;
-                    break;
-                }
-            }
-
-            if (!duplicate) return style.name;
-
-            string path = AssetDatabase.GetAssetPath(style);
-            return $"{style.name} ({path})";
+            return UIStyleEditorStyleLookupUtility.GetStyleDisplayName(style, allStyles);
         }
 
         private static bool WouldCauseCircularInheritance(UIStyle candidate, UIStyle target)
         {
-            if (candidate == null || target == null) return false;
-            if (candidate == target) return true;
-
-            var visited = new HashSet<UIStyle> { candidate };
-            var current = candidate;
-
-            while (current != null)
-            {
-                var so = new SerializedObject(current);
-                var parent = so.FindProperty("m_ParentStyle")?.objectReferenceValue as UIStyle;
-                if (parent == target) return true;
-                if (parent == null || !visited.Add(parent)) break;
-                current = parent;
-            }
-
-            return false;
+            return UIStyleEditorStyleLookupUtility.WouldCauseCircularInheritance(candidate, target);
         }
 
         private void RefreshTopToolbarDropdown()
@@ -3073,186 +2868,6 @@ namespace Framework.UI.Editor
                         new Color(1f, 1f, 1f, 0.09f)
                     );
                     break;
-            }
-        }
-
-        #endregion
-
-        #region Grid Background Element
-
-        private class GridBackground : VisualElement
-        {
-            private Color m_MinorGridColor;
-            private Color m_MajorGridColor;
-            private bool m_ShowGrid = true;
-
-            public bool ShowGrid
-            {
-                get => m_ShowGrid;
-                set
-                {
-                    if (m_ShowGrid != value)
-                    {
-                        m_ShowGrid = value;
-                        MarkDirtyRepaint();
-                    }
-                }
-            }
-
-            public GridBackground()
-            {
-                generateVisualContent += OnGenerateVisualContent;
-            }
-
-            public void SetColors(Color baseColor, Color minorGrid, Color majorGrid)
-            {
-                style.backgroundColor = baseColor;
-                m_MinorGridColor = minorGrid;
-                m_MajorGridColor = majorGrid;
-                MarkDirtyRepaint();
-            }
-
-            private void OnGenerateVisualContent(MeshGenerationContext mgc)
-            {
-                if (!m_ShowGrid) return;
-
-                var rect = contentRect;
-                if (rect.width <= 0 || rect.height <= 0) return;
-
-                var painter = mgc.painter2D;
-                float width = rect.width;
-                float height = rect.height;
-
-                const float spacing = 20f;
-                const int majorStep = 5;
-                const float majorSpacing = spacing * majorStep;
-
-                float centerX = Mathf.Round(width * 0.5f);
-                float centerY = Mathf.Round(height * 0.5f);
-
-                // Minor grid lines
-                painter.strokeColor = m_MinorGridColor;
-                painter.lineWidth = 1f;
-                painter.BeginPath();
-
-                for (float x = centerX + spacing; x <= width; x += spacing)
-                {
-                    if (Mathf.Abs(x - centerX) % majorSpacing < 0.1f) continue;
-                    painter.MoveTo(new Vector2(x, 0));
-                    painter.LineTo(new Vector2(x, height));
-                }
-                for (float x = centerX - spacing; x >= 0; x -= spacing)
-                {
-                    if (Mathf.Abs(x - centerX) % majorSpacing < 0.1f) continue;
-                    painter.MoveTo(new Vector2(x, 0));
-                    painter.LineTo(new Vector2(x, height));
-                }
-                for (float y = centerY + spacing; y <= height; y += spacing)
-                {
-                    if (Mathf.Abs(y - centerY) % majorSpacing < 0.1f) continue;
-                    painter.MoveTo(new Vector2(0, y));
-                    painter.LineTo(new Vector2(width, y));
-                }
-                for (float y = centerY - spacing; y >= 0; y -= spacing)
-                {
-                    if (Mathf.Abs(y - centerY) % majorSpacing < 0.1f) continue;
-                    painter.MoveTo(new Vector2(0, y));
-                    painter.LineTo(new Vector2(width, y));
-                }
-                painter.Stroke();
-
-                // Major grid lines
-                painter.strokeColor = m_MajorGridColor;
-                painter.lineWidth = 1f;
-                painter.BeginPath();
-
-                for (float x = centerX; x <= width; x += majorSpacing)
-                {
-                    painter.MoveTo(new Vector2(x, 0));
-                    painter.LineTo(new Vector2(x, height));
-                }
-                for (float x = centerX - majorSpacing; x >= 0; x -= majorSpacing)
-                {
-                    painter.MoveTo(new Vector2(x, 0));
-                    painter.LineTo(new Vector2(x, height));
-                }
-                for (float y = centerY; y <= height; y += majorSpacing)
-                {
-                    painter.MoveTo(new Vector2(0, y));
-                    painter.LineTo(new Vector2(width, y));
-                }
-                for (float y = centerY - majorSpacing; y >= 0; y -= majorSpacing)
-                {
-                    painter.MoveTo(new Vector2(0, y));
-                    painter.LineTo(new Vector2(width, y));
-                }
-                painter.Stroke();
-            }
-        }
-
-        #endregion
-
-        #region Brand Icon
-
-        private static Texture2D s_CachedBrandIcon;
-
-        private const string EmbeddedBrandIconBase64 =
-            "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEUUlEQVR4nMVXTU8bVxT1eGz8gQOJBCYrxJIVRKZuqasgJbQUCoIV" +
-            "GxZIJY1UiJIlYsFH+VhG2bBAahaoyg8I0CbdJGlTohBFKRtAbNrYRiBBa6JWJMYez3B67xuPYxtjZuSkedLxeOyZd88797z73rPZ" +
-            "cptECBDuECKEFAElQiGECT8QPiPYbSc0N+EmIfEOghYjcysd61jw5+8xcD6eZ5Owp1n9X8ENsNqccpEXxcrLkiRlUAIBTjX7TZjD" +
-            "dECzMEmCzS4capqA3W4XKBTU+D37/1P6jthOk1+SdNjtEjxuD1paWtDa2oqOjg50d3ejt7cXfX196O/vF9f29nZUVVVlSJxCgKf5" +
-            "SSO25UCWJVxovIAjTcPR0VEO8tvW1hYaGxtz1CpCorjcxlWWZZ1AOiB/akRGVVUBLY/YxsYGGhoaxHunpKOwAkZQhjGSpkBTOoCK" +
-            "ZCqJF7+/wOPHv2Jl5SnW1tawu7sLRVGQUjVo9NzOzo4ZEoUJBAIBzM7O4vbt7zE4+C0RkBEMfmKMHdvUeV1dHbxej4DP50NtbS3m" +
-            "5+cRP0xCUVNEQsPm5qYgUSQVhQkMDAzg9esDHBz8i0ePHsLhkNHU1ETxSWpNRXQrivM159Mdv1XN7XZjanoaSooIaKrA6uoqXGUu" +
-            "awSGhoaQSMRxePiGZP5FyBgMfiwIaDS6SCQCf7UfUoHUecu9WFxcolQRWaQQ+/svVJypsEagvr4eN25cx7Vrg+jq6iQFnGj+NCQ6" +
-            "VVMKotEoavy5BHRIYsq2ffElkskkPZ/EP6/2UVlZaY6AYRYescPhgEMmM1KHDroPhUJCfkVJEIEIEagpQEDv49KlVlIwQSlI4tV+" +
-            "jAictaaALNnhIONlIDvQ3NwscppMJigFYfhJgZPev3z5c0FAVRXsM4EKkwoYHXB+v6Jqxwh+FIRTdiJEKeD5zgqEwy8FgfxODQXb" +
-            "2tpECgSBGKWAPWCzQODKla+FCRnPnj2F06krwHUgRTWACVRXVxec32xELsm6B1TEYjHdhGYJcAdXr35DMyCOePwAT578JvzAHuDG" +
-            "lY9N6CcPvF14jHmuz4Surm5RlLhm7O3tocJ3BnYrCnR2dmJ5eZlGv4K5uTlB4OLFFqEAE+D8PnjwEAsLi7h7d4GuC1ha+hE/3buH" +
-            "+/d/xp9/vMysDdvb2/B5fRZNSK73eDwoLy+Hy+US92IWEAH2gdG4LmavD/lLE/+3vr6OsrIy8wSyzZS9MAWDQd0DXOFYCaoJ/F3l" +
-            "RYmQvyDxPftgZGREvH9CrMIEChE6d/YcRkdHMTYxjsmpSUzNTGN6ZgaTk1MYn/gOEwITGBsbF88NDw+jp6eH1gpv0dXQ1N7/2I6I" +
-            "ipNAadsz3gyJbZFpFfI7LVQJLSDMBO6U0EGp4A2x2Bq/z9NQMfn5SCAOBzc/AAE+DGXOiR/0aJZN4pbN4inJIhJptY8FNxpLwnlh" +
-            "c4TfERme5hGbbnb2m5Qd8D/Aa6oEwk9/mwAAAABJRU5ErkJggg==";
-
-        private static Texture2D LoadBrandIcon()
-        {
-            if (s_CachedBrandIcon != null) return s_CachedBrandIcon;
-
-            // 1. Try finding asset by search in AssetDatabase
-            var guids = AssetDatabase.FindAssets("icon_framework.ui t:Texture2D");
-            if (guids != null && guids.Length > 0)
-            {
-                string path = AssetDatabase.GUIDToAssetPath(guids[0]);
-                s_CachedBrandIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-                if (s_CachedBrandIcon != null) return s_CachedBrandIcon;
-            }
-
-            // 2. Try direct package / project paths
-            string[] directPaths = new[]
-            {
-                "Assets/com.darketomaly.framework.ui/Scripts/Editor/icon_framework.ui.png",
-                "Packages/com.darketomaly.framework.ui/Scripts/Editor/icon_framework.ui.png"
-            };
-            foreach (var p in directPaths)
-            {
-                s_CachedBrandIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(p);
-                if (s_CachedBrandIcon != null) return s_CachedBrandIcon;
-            }
-
-            // 3. Fallback: decode embedded PNG bytes
-            try
-            {
-                byte[] bytes = System.Convert.FromBase64String(EmbeddedBrandIconBase64);
-                var tex = new Texture2D(32, 32, TextureFormat.RGBA32, false);
-                tex.LoadImage(bytes);
-                tex.hideFlags = HideFlags.HideAndDontSave;
-                tex.name = "darketomaly_icon";
-                s_CachedBrandIcon = tex;
-                return s_CachedBrandIcon;
-            }
-            catch
-            {
-                return null;
             }
         }
 
